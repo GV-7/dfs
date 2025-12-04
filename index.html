@@ -27,37 +27,42 @@
         border-radius: 6px;
     }
 </style>
-<script>
+<script type="text/javascript">
 function generate() {
-    const skuInput = document.getElementById("skuInput").value.trim();
-    const lines = skuInput.split(/\n+/);
+    const skuInput = document.getElementById("skuInput").value;
+    const lines = skuInput.split(/\r?\n/).map(sku => sku.trim()).filter(sku => sku);
     const container = document.getElementById("output");
     container.innerHTML = "";
 
     lines.forEach(sku => {
-        if (!sku) return;
+        const safeSku = sku.replace(/[^a-zA-Z0-9_-]/g, "_");
         const div = document.createElement("div");
         div.className = "sku-item";
 
-        div.innerHTML = `
-            <strong>${sku}</strong><br>
-            Aantal: <input type="number" id="qty_${sku}" min="1" value="1" style="width:120px"> 
-            <button onclick="copyCombo('${sku}', this)">Kopieer</button>
-        `;
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = 1;
+        input.value = 1;
+        input.style.width = "120px";
 
+        const btn = document.createElement("button");
+        btn.textContent = "Kopieer";
+        btn.addEventListener("click", () => {
+            navigator.clipboard.writeText(sku).then(() => {
+                const original = btn.textContent;
+                btn.textContent = "✓ Gekopieerd";
+                btn.style.color = "green";
+                setTimeout(() => {
+                    btn.textContent = original;
+                    btn.style.color = "";
+                }, 1200);
+            });
+        });
+
+        div.innerHTML = `<strong>${sku}</strong><br>Aantal: `;
+        div.appendChild(input);
+        div.appendChild(btn);
         container.appendChild(div);
-    });
-}
-
-function copyCombo(sku, btn) {
-    navigator.clipboard.writeText(sku).then(() => {
-        const original = btn.textContent;
-        btn.textContent = "✓ Gekopieerd";
-        btn.style.color = "green";
-        setTimeout(() => {
-            btn.textContent = original;
-            btn.style.color = "";
-        }, 1200);
     });
 }
 </script>
